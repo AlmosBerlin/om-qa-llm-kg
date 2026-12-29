@@ -76,6 +76,38 @@ FastAPI + Uvicorn Web API / 界面（上传与图谱增量更新）
 
 Python · FastAPI · Uvicorn · Neo4j（Cypher）· Redis · DeepSeek API · Ollama（Qwen2.5-3B）· pdfplumber · python-docx · jieba · Docker
 
+## 目录结构
+
+| 路径 | 内容 |
+|---|---|
+| `backend/app/` | FastAPI 应用：路由（`upload`、`query`、`chat`）与服务（`parser`、`extractor`、`graph`、`qa`、`llm_answer`、`chat_history`） |
+| `backend/static/index.html` | 单页前端，挂在根路径 `/` |
+| `backend/batch_ingest.py` | 批量入库脚本：解析 → 抽取 → 写入 Neo4j |
+| `backend/fault_names.txt` | 实体链接使用的标准故障名称表 |
+| `backend/tests/` | 评测脚本（`test_runner.py`）、25 条测试集（`test_data.py`）、指标（`metrics.py`） |
+| `docs/eval_report.txt` | 最终版 25 条评测的完整输出 |
+| `data/raw/` | 放入你自己的 Word / PDF 手册（仓库不附带，见 `data/README.md`） |
+
+## 本地运行
+
+前置：Python 3.10+、Neo4j（`bolt://localhost:7687`）、Redis，以及 DeepSeek API Key 或本地 Ollama 模型。
+
+```bash
+cd backend
+pip install -r requirements.txt
+cp .env.example .env      # 填入 NEO4J_* / REDIS_URL / DEEPSEEK_API_KEY
+python -m uvicorn app.main:app --reload --port 8000
+```
+
+浏览器打开 http://localhost:8000 即为前端页面。用你自己的手册构建图谱：
+
+```bash
+python backend/batch_ingest.py          # 读取 data/raw/*.pdf 与 *.docx，说明见 data/README.md
+cd backend && python -m tests.test_runner   # 可选：重跑 25 条评测
+```
+
+`.env` 已被 `.gitignore` 忽略，仓库里只保留 `.env.example`，不含任何凭据。
+
 ## 仓库状态
 
-本仓库是一个独立设计与实现的 LLM + 知识图谱系统的项目介绍页（2025 年 12 月 – 2026 年 4 月）。源码暂未开源，如需代码讲解或演示，欢迎在 Issues 中留言。
+本仓库包含一个独立设计与实现的 LLM + 知识图谱系统的完整源码（2025 年 12 月 – 2026 年 4 月）。评测所用的第三方设备手册受版权保护，不随仓库分发。

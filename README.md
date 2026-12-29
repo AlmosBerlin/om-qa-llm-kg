@@ -76,6 +76,38 @@ Evaluated on a self-built 25-case test set: 100% fault identification accuracy, 
 
 Python · FastAPI · Uvicorn · Neo4j (Cypher) · Redis · DeepSeek API · Ollama (Qwen2.5-3B) · pdfplumber · python-docx · jieba · Docker
 
+## Repository layout
+
+| Path | What it is |
+|---|---|
+| `backend/app/` | FastAPI app — routers (`upload`, `query`, `chat`), services (`parser`, `extractor`, `graph`, `qa`, `llm_answer`, `chat_history`) |
+| `backend/static/index.html` | Single-page front end served at `/` |
+| `backend/batch_ingest.py` | Batch pipeline: parse → extract → load Neo4j |
+| `backend/fault_names.txt` | Canonical fault-name list used by entity linking |
+| `backend/tests/` | Evaluation harness (`test_runner.py`), 25-case test set (`test_data.py`), metrics (`metrics.py`) |
+| `docs/eval_report.txt` | Full output of the final 25-case evaluation |
+| `data/raw/` | Put your own Word / PDF manuals here (not included — see `data/README.md`) |
+
+## Run locally
+
+Prerequisites: Python 3.10+, Neo4j (running on `bolt://localhost:7687`), Redis, and either a DeepSeek API key or a local Ollama model.
+
+```bash
+cd backend
+pip install -r requirements.txt
+cp .env.example .env      # fill in NEO4J_* / REDIS_URL / DEEPSEEK_API_KEY
+python -m uvicorn app.main:app --reload --port 8000
+```
+
+Open http://localhost:8000 for the web UI. To build the graph from your own manuals:
+
+```bash
+python backend/batch_ingest.py          # reads data/raw/*.pdf and *.docx, see data/README.md
+cd backend && python -m tests.test_runner   # optional: re-run the 25-case evaluation
+```
+
+`.env` is git-ignored; only `.env.example` is tracked. No credentials are stored in this repository.
+
 ## Repository status
 
-This repository is the project page of an independent LLM + knowledge graph system I designed and built (December 2025 – April 2026). The source code is not open-sourced yet — open an issue if you would like a code walkthrough or a demo.
+This repository contains the source of an independent LLM + knowledge graph system I designed and built (December 2025 – April 2026). The third-party equipment manuals used in the evaluation are copyrighted and are not redistributed here.
