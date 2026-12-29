@@ -1,0 +1,14 @@
+.env
+*.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# 厂商手册受版权保护，不随仓库分发
+data/raw/*
+!data/raw/.gitkeep
